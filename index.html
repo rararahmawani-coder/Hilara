@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>HILARA</title>
+<meta name="description" content="HILARA, asisten rukyatul hilal: hitung tinggi hilal dan elongasi dengan kriteria Neo-MABIMS.">
+<meta name="theme-color" content="#12104a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{
+ --bg:#e9e6f7;--card:#ffffff;--card2:#f3f0fc;--ink:#1c1740;--mute:#5d5886;--line:#d7d1ee;
+ --gold:#9a6b00;--goldbg:#fff3cf;--acc:#5b3fd0;--acc2:#7c5cff;--ok:#0b7a4b;--okbg:#d9f5e6;--no:#b3261e;--nobg:#fde3e1;
+ --s1:#dfe0ff;--s2:#cfc3ff;--s3:#f3e9ff;--nav:#ffffff;--shadow:0 20px 60px rgba(40,20,120,.25);--star:#7c5cff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#04061a;--card:#14123f;--card2:#1b1852;--ink:#f1edff;--mute:#a9a2d6;--line:#2e2a72;
+ --gold:#e8c466;--goldbg:#3a2f0f;--acc:#b9a7ff;--acc2:#8c6bff;--ok:#6ee7a8;--okbg:#0e3a28;--no:#ff9a92;--nobg:#4a1a1a;
+ --s1:#070b26;--s2:#12104a;--s3:#2a1763;--nav:#0d0b34;--shadow:0 20px 60px rgba(0,0,0,.6);--star:#fff;}}
+:root[data-theme="dark"]{
+ --bg:#04061a;--card:#14123f;--card2:#1b1852;--ink:#f1edff;--mute:#a9a2d6;--line:#2e2a72;
+ --gold:#e8c466;--goldbg:#3a2f0f;--acc:#b9a7ff;--acc2:#8c6bff;--ok:#6ee7a8;--okbg:#0e3a28;--no:#ff9a92;--nobg:#4a1a1a;
+ --s1:#070b26;--s2:#12104a;--s3:#2a1763;--nav:#0d0b34;--shadow:0 20px 60px rgba(0,0,0,.6);--star:#fff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;align-items:center;padding:max(0px,env(safe-area-inset-top)) 0 0}
+.phone{position:relative;width:100%;max-width:420px;height:100dvh;max-height:860px;background:linear-gradient(180deg,var(--s1),var(--s2) 60%,var(--s3));overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:520px){.phone{border-radius:34px;box-shadow:var(--shadow);border:1px solid var(--line)}}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--star)}
+.screen{position:relative;flex:1;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+.on-sky{color:#f1edff}
+:root:not([data-theme="dark"]) .sky-t{color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-t{color:#f1edff}}
+:root[data-theme="dark"] .sky-t{color:#f1edff}
+h1,h2,h3{margin:0;font-weight:700}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
+.mute{color:var(--mute)}.small{font-size:12.5px}.gold{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative}
+.card.g{background:var(--card2)}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tile>span{display:block;font-size:12px;color:var(--mute)}
+.tile>b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:linear-gradient(135deg,var(--acc2),#5b3fd0);color:#fff}
+.btn.gold{background:linear-gradient(135deg,#f3d27a,#d9a62e);color:#2a1d00}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.nv:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nav{display:flex;background:var(--nav);border-top:1px solid var(--line);padding:6px 4px max(8px,env(safe-area-inset-bottom))}
+.nv{flex:1;appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border-radius:12px}
+.nv svg{width:22px;height:22px}
+.nv.on{color:var(--gold)}
+.tabs{display:flex;gap:6px;background:var(--card2);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tab{flex:1;appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;padding:8px 2px;border-radius:10px;cursor:pointer}
+.tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.verdict{border-radius:16px;padding:14px;border:1px solid}
+.verdict.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.verdict.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.verdict.na{background:var(--goldbg);border-color:var(--gold);color:var(--gold)}
+.verdict b{display:block;font-size:17px}
+.verdict p{margin:6px 0 0;color:var(--ink);font-size:13px}
+.crit{display:flex;gap:10px}
+.crit>div{flex:1;border-radius:14px;padding:10px;border:1px solid var(--line);background:var(--card)}
+.crit>div>span{font-size:12px;color:var(--mute);display:block}
+.crit>div>b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.crit .pass{border-color:var(--ok)}.crit .pass em{color:var(--ok)}.crit .fail{border-color:var(--no)}.crit .fail em{color:var(--no)}
+.crit em{font-style:normal;font-size:12px;font-weight:650}
+.note{font-size:12px;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:650;background:var(--goldbg);color:var(--gold);border:1px solid var(--gold)}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.chip.no{background:var(--nobg);color:var(--no);border-color:var(--no)}
+label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+input[type=range]{padding:0;accent-color:var(--acc2)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border:0}.kv>span:first-child{color:var(--mute)}.kv>span:last-child{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.hero{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.splash{position:absolute;inset:0;z-index:20;background:linear-gradient(180deg,#070b26,#12104a 60%,#2a1763);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#f1edff;transition:opacity .6s}
+.splash.out{opacity:0;pointer-events:none}
+.splash .ttl{font-size:34px;font-weight:800;letter-spacing:.2em;color:#e8c466}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.list-i{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-i:last-child{border:0}
+svg text{font-family:inherit}
+.ax{stroke:var(--line);stroke-width:1}.tx{fill:var(--mute);font-size:10px}
+.seg{display:flex;gap:6px}.seg .btn{flex:1}
+@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 var(--gold)}60%{transform:scale(1.03);box-shadow:0 0 0 14px transparent}100%{transform:scale(1)}}.pop{animation:pop .6s ease-out}.btn[disabled]{cursor:not-allowed}@media(prefers-reduced-motion:reduce){.splash{transition:none}.pop{animation:none}}
+
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-weight:800;letter-spacing:-.01em}
+.card{box-shadow:0 6px 22px rgba(60,30,160,.10);border-radius:22px}
+.tile{border-radius:18px}
+.btn{box-shadow:0 6px 18px rgba(124,92,255,.35)}.btn.gold{box-shadow:0 6px 18px rgba(232,196,102,.35)}.btn.ghost{box-shadow:none}
+.nav{margin:0 12px max(10px,env(safe-area-inset-bottom));border-radius:24px;border:1px solid var(--line);padding-bottom:6px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.stars i{animation:tw 3s ease-in-out infinite}.stars i:nth-child(3n){animation-delay:.8s}.stars i:nth-child(3n+1){animation-delay:1.7s;width:3px;height:3px}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shoot{0%{transform:translate(0,0);opacity:0}8%{opacity:1}28%{transform:translate(-220px,130px);opacity:0}100%{opacity:0}}
+.hero-card{position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 74px;color:#f1edff;background:radial-gradient(120% 90% at 85% 0%,#4a2aa8 0,transparent 60%),linear-gradient(180deg,#0a0d33,#1a1262 70%,#3b1f7a);border:1px solid #3a3380;box-shadow:0 14px 40px rgba(40,20,140,.45)}
+.hero-card .hi{font-size:13px;opacity:.85}.hero-card h1{font-size:25px;line-height:1.15;margin:4px 0 8px;max-width:62%;background:linear-gradient(90deg,#fff,#e8c466);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-card p{margin:0;font-size:13px;opacity:.9;max-width:62%}
+.hero-card .mn{position:absolute;right:-14px;top:10px;animation:fl 7s ease-in-out infinite}
+.hero-card .shoot{position:absolute;right:40px;top:14px;width:70px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;transform:rotate(30deg);animation:shoot 9s linear infinite 2s;opacity:0}
+.hero-card .cta{position:absolute;left:18px;bottom:30px;z-index:2}
+.onb{position:absolute;inset:0;z-index:25;background:linear-gradient(180deg,#070b26,#12104a 60%,#2a1763);color:#f1edff;display:flex;flex-direction:column;padding:max(28px,env(safe-area-inset-top)) 24px 24px;overflow:hidden}
+.onb .art{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.onb h2{font-size:28px;line-height:1.15;background:linear-gradient(90deg,#fff,#e8c466);-webkit-background-clip:text;background-clip:text;color:transparent}
+.onb p{opacity:.9;margin:10px 0 0;font-size:15px}
+.dots{display:flex;gap:6px;margin:18px 0}.dots i{width:8px;height:8px;border-radius:9px;background:#fff;opacity:.3}.dots i.on{width:24px;background:#e8c466;opacity:1}
+.onb .skip{z-index:3;position:absolute;right:20px;top:max(20px,env(safe-area-inset-top));background:none;border:0;color:#fff;opacity:.7;font:inherit;cursor:pointer}
+.splash .ttl{background:linear-gradient(90deg,#fff,#e8c466);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash .moonw{animation:fl 5s ease-in-out infinite}
+.verdict.ok{box-shadow:0 0 0 1px var(--ok),0 0 28px rgba(110,231,168,.25)}
+@media(prefers-reduced-motion:reduce){.stars i,.hero-card .mn,.splash .moonw,.hero-card .shoot{animation:none}}
+.onb[hidden]{display:none}svg{overflow:visible}.screen>*{flex-shrink:0}.nav{flex-shrink:0}</style>
+</head>
+<body>
+<div class="phone" id="phone"><div class="stars" id="stars"></div><div id="app" style="display:contents"></div><div class="onb" id="onb" hidden></div><div class="splash" id="splash"></div></div>
+<script>
+/* HILARA prototype: astronomy core (Meeus, Astronomical Algorithms 2nd ed.)
+   Sun: ch.25 low accuracy. Moon: ch.47 truncated series (main terms). Nutation: ch.22 short form. */
+(function (root) {
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function mod(x, m) { return ((x % m) + m) % m; }
+  function norm180(x) { x = mod(x, 360); return x > 180 ? x - 360 : x; }
+  function sin(d) { return Math.sin(d * D2R); }
+  function cos(d) { return Math.cos(d * D2R); }
+  function tan(d) { return Math.tan(d * D2R); }
+  function atan2d(y, x) { return Math.atan2(y, x) * R2D; }
+
+  function jdFromMs(ms) { return ms / 86400000 + 2440587.5; }
+  function msFromJd(jd) { return (jd - 2440587.5) * 86400000; }
+  function deltaT(jd) { // seconds, Espenak & Meeus polynomial for 2005-2050
+    var y = 2000 + (jd - 2451545.0) / 365.25, t = y - 2000;
+    return 62.92 + 0.32217 * t + 0.005589 * t * t;
+  }
+  function jde(jdUT) { return jdUT + deltaT(jdUT) / 86400; }
+
+  function nutation(T) {
+    var Om = 125.04452 - 1934.136261 * T, L = 280.4665 + 36000.7698 * T, Lm = 218.3165 + 481267.8813 * T;
+    var dpsi = (-17.20 * sin(Om) - 1.32 * sin(2 * L) - 0.23 * sin(2 * Lm) + 0.21 * sin(2 * Om)) / 3600;
+    var deps = (9.20 * cos(Om) + 0.57 * cos(2 * L) + 0.10 * cos(2 * Lm) - 0.09 * cos(2 * Om)) / 3600;
+    return { dpsi: dpsi, deps: deps };
+  }
+  function obliquity(T) {
+    var e0 = 23 + 26 / 60 + 21.448 / 3600 - (46.8150 * T + 0.00059 * T * T - 0.001813 * T * T * T) / 3600;
+    var n = nutation(T);
+    return { eps0: e0, eps: e0 + n.deps, dpsi: n.dpsi };
+  }
+  function eclToEq(lon, lat, eps) {
+    var ra = atan2d(sin(lon) * cos(eps) - tan(lat) * sin(eps), cos(lon));
+    var dec = Math.asin(sin(lat) * cos(eps) + cos(lat) * sin(eps) * sin(lon)) * R2D;
+    return { ra: mod(ra, 360), dec: dec };
+  }
+
+  // ---------------- Sun (Meeus ch.25)
+  function sunPos(jdTT) {
+    var T = (jdTT - 2451545.0) / 36525;
+    var L0 = mod(280.46646 + 36000.76983 * T + 0.0003032 * T * T, 360);
+    var M = mod(357.52911 + 35999.05029 * T - 0.0001537 * T * T, 360);
+    var e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sin(M) + (0.019993 - 0.000101 * T) * sin(2 * M) + 0.000289 * sin(3 * M);
+    var sun = L0 + C, nu = M + C;
+    var R = 1.000001018 * (1 - e * e) / (1 + e * cos(nu));
+    var Om = 125.04 - 1934.136 * T;
+    var lam = sun - 0.00569 - 0.00478 * sin(Om);
+    var ob = obliquity(T);
+    var eps = ob.eps0 + 0.00256 * cos(Om);
+    var eq = eclToEq(lam, 0, eps);
+    return { lon: mod(lam, 360), R: R, ra: eq.ra, dec: eq.dec, eps: ob.eps, dpsi: ob.dpsi, sd: 959.63 / R / 3600 };
+  }
+
+  // ---------------- Moon (Meeus ch.47, main terms)
+  var LON = [[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],
+    [2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],
+    [2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],
+    [0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048]];
+  var LAT = [[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],
+    [2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],
+    [2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],
+    [0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107]];
+  var DST = [[0,0,1,0,-20905355],[2,0,-1,0,-3699111],[2,0,0,0,-2955968],[0,0,2,0,-569925],[0,1,0,0,48888],[0,0,0,2,-3149],
+    [2,0,-2,0,246158],[2,-1,-1,0,-152138],[2,0,1,0,-170733],[2,-1,0,0,-204586],[0,1,-1,0,-129620],[1,0,0,0,108743],
+    [0,1,1,0,104755],[2,0,0,-2,10321],[0,0,1,-2,79661],[4,0,-1,0,-34782],[0,0,3,0,-23210],[4,0,-2,0,-21636],[2,1,-1,0,24208],
+    [2,1,0,0,30824],[1,0,-1,0,-8379],[1,1,0,0,-16675],[2,-1,1,0,-12831],[2,0,2,0,-10445],[4,0,0,0,-11650],[2,0,-3,0,14403],[0,1,-2,0,-7003]];
+  function moonPos(jdTT) {
+    var T = (jdTT - 2451545.0) / 36525, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    var Lp = mod(218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000, 360);
+    var D = mod(297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000, 360);
+    var M = mod(357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000, 360);
+    var Mp = mod(134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000, 360);
+    var F = mod(93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000, 360);
+    var A1 = mod(119.75 + 131.849 * T, 360), A2 = mod(53.09 + 479264.290 * T, 360), A3 = mod(313.45 + 481266.484 * T, 360);
+    var E = 1 - 0.002516 * T - 0.0000074 * T2;
+    function ef(m) { var a = Math.abs(m); return a === 0 ? 1 : (a === 1 ? E : E * E); }
+    var sl = 0, sb = 0, sr = 0, i, t, arg;
+    for (i = 0; i < LON.length; i++) { t = LON[i]; arg = t[0] * D + t[1] * M + t[2] * Mp + t[3] * F; sl += t[4] * ef(t[1]) * sin(arg); }
+    for (i = 0; i < LAT.length; i++) { t = LAT[i]; arg = t[0] * D + t[1] * M + t[2] * Mp + t[3] * F; sb += t[4] * ef(t[1]) * sin(arg); }
+    for (i = 0; i < DST.length; i++) { t = DST[i]; arg = t[0] * D + t[1] * M + t[2] * Mp + t[3] * F; sr += t[4] * ef(t[1]) * cos(arg); }
+    sl += 3958 * sin(A1) + 1962 * sin(Lp - F) + 318 * sin(A2);
+    sb += -2235 * sin(Lp) + 382 * sin(A3) + 175 * sin(A1 - F) + 175 * sin(A1 + F) + 127 * sin(Lp - Mp) - 115 * sin(Lp + Mp);
+    var lon = Lp + sl / 1e6, lat = sb / 1e6, dist = 385000.56 + sr / 1000;
+    var ob = obliquity(T);
+    var lonApp = lon + ob.dpsi;
+    var eq = eclToEq(lonApp, lat, ob.eps);
+    return { lon: mod(lonApp, 360), lat: lat, dist: dist, pi: Math.asin(6378.14 / dist) * R2D, ra: eq.ra, dec: eq.dec, eps: ob.eps };
+  }
+
+  function gast(jdUT) {
+    var T = (jdUT - 2451545.0) / 36525;
+    var th0 = mod(280.46061837 + 360.98564736629 * (jdUT - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000, 360);
+    var ob = obliquity(T);
+    return mod(th0 + ob.dpsi * cos(ob.eps), 360);
+  }
+
+  // topocentric alt/az of a body given geocentric ra/dec, parallax pi (deg)
+  function topo(ra, dec, piDeg, jdUT, lat, lon, hM) {
+    var th = gast(jdUT), H = mod(th + lon - ra, 360);
+    var u = Math.atan(0.99664719 * tan(lat)) * R2D;
+    var rs = 0.99664719 * sin(u) + (hM / 6378140) * sin(lat);
+    var rc = cos(u) + (hM / 6378140) * cos(lat);
+    var sp = sin(piDeg);
+    var dA = atan2d(-rc * sp * sin(H), cos(dec) - rc * sp * cos(H));
+    var dec2 = atan2d((sin(dec) - rs * sp) * cos(dA), cos(dec) - rc * sp * cos(H));
+    var H2 = H - dA;
+    var alt = Math.asin(sin(lat) * sin(dec2) + cos(lat) * cos(dec2) * cos(H2)) * R2D;
+    var az = mod(atan2d(sin(H2), cos(H2) * sin(lat) - tan(dec2) * cos(lat)) + 180, 360);
+    return { alt: alt, az: az, H: H2, dec: dec2 };
+  }
+
+  function bodies(jdUT) {
+    var tt = jde(jdUT);
+    var s = sunPos(tt), m = moonPos(tt);
+    return { sun: s, moon: m };
+  }
+  function state(jdUT, lat, lon, hM) {
+    var b = bodies(jdUT), s = b.sun, m = b.moon;
+    var sPi = 8.794 / 3600 / s.R;
+    var st = topo(s.ra, s.dec, sPi, jdUT, lat, lon, hM);
+    var mt = topo(m.ra, m.dec, m.pi, jdUT, lat, lon, hM);
+    var cosPsi = sin(s.dec) * sin(m.dec) + cos(s.dec) * cos(m.dec) * cos(s.ra - m.ra);
+    var psi = Math.acos(Math.max(-1, Math.min(1, cosPsi))) * R2D;
+    // phase angle & illumination (Meeus ch.48)
+    var Rkm = s.R * 149597870.7;
+    var i = atan2d(Rkm * sin(psi), m.dist - Rkm * cos(psi));
+    var k = (1 + cos(i)) / 2;
+    var dl = mod(m.lon - s.lon, 360);
+    return { sun: s, moon: m, sunAlt: st.alt, sunAz: st.az, moonAlt: mt.alt, moonAz: mt.az, psi: psi, illum: k, dlon: dl };
+  }
+
+  // ---------------- events
+  function sunriseSetLocal(y, mo, d, tzH, lat, lon, hM) {
+    // returns sunset JD(UT) on local civil date, using centre altitude -(SD + 34' + dip)
+    var dip = 1.76 / 60 * Math.sqrt(Math.max(hM, 0));
+    var jd0 = jdFromMs(Date.UTC(y, mo - 1, d, 0, 0, 0) - tzH * 3600000);
+    function f(jd) {
+      var s = sunPos(jde(jd));
+      var st = topo(s.ra, s.dec, 8.794 / 3600 / s.R, jd, lat, lon, hM);
+      return st.alt + (s.sd + 34 / 60 + dip);
+    }
+    var step = 10 / 1440, a = jd0 + 0.5 - lon / 360 * 0 ; // start near local noon
+    a = jd0 + 12 / 24; // local noon
+    var fa = f(a), b, fb;
+    for (var i = 0; i < 90; i++) {
+      b = a + step; fb = f(b);
+      if (fa > 0 && fb <= 0) {
+        var lo = a, hi = b;
+        for (var j = 0; j < 40; j++) { var mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
+        return (lo + hi) / 2;
+      }
+      a = b; fa = fb;
+    }
+    return null;
+  }
+
+  function dLon(jdUT) { var b = bodies(jdUT); return norm180(b.moon.lon - b.sun.lon); }
+  function lastConj(jdUT) {
+    var b = bodies(jdUT), d360 = mod(b.moon.lon - b.sun.lon, 360);
+    var t = jdUT - d360 / 12.19;
+    for (var i = 0; i < 12; i++) { var d = dLon(t); t = t - d / 12.19; if (Math.abs(d) < 1e-6) break; }
+    return t;
+  }
+  function nextConj(jdUT) {
+    var b = bodies(jdUT), d360 = mod(b.moon.lon - b.sun.lon, 360);
+    var t = jdUT + (360 - d360) / 12.19;
+    for (var i = 0; i < 12; i++) { var d = dLon(t); t = t - d / 12.19; if (Math.abs(d) < 1e-6) break; }
+    return t;
+  }
+  function nearestConj(jdUT) {
+    var d = dLon(jdUT), t = jdUT - d / 12.19;
+    for (var i = 0; i < 12; i++) { d = dLon(t); t = t - d / 12.19; if (Math.abs(d) < 1e-6) break; }
+    return t;
+  }
+
+  function moonEvents(y, mo, d, tzH, lat, lon, hM) {
+    var jd0 = jdFromMs(Date.UTC(y, mo - 1, d, 0, 0, 0) - tzH * 3600000);
+    function alt(jd) { var m = moonPos(jde(jd)); return topo(m.ra, m.dec, m.pi, jd, lat, lon, hM).alt; }
+    function h0(jd) { var m = moonPos(jde(jd)); return 0.7275 * m.pi - 0.5667; }
+    function g(jd) { return alt(jd) - h0(jd); }
+    var out = { rise: null, set: null, transit: null }, step = 10 / 1440, a = jd0, ga = g(a), best = -99, bestT = null;
+    for (var i = 0; i < 144; i++) {
+      var b = a + step, gb = g(b);
+      if (ga <= 0 && gb > 0 && out.rise === null) out.rise = bisect(g, a, b);
+      if (ga > 0 && gb <= 0 && out.set === null) out.set = bisect(g, a, b);
+      var ab = alt(b); if (ab > best) { best = ab; bestT = b; }
+      a = b; ga = gb;
+    }
+    // transit: maximise altitude near bestT
+    var lo = bestT - step, hi = bestT + step;
+    for (var k = 0; k < 40; k++) { var m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (alt(m1) < alt(m2)) lo = m1; else hi = m2; }
+    var tt = (lo + hi) / 2;
+    if (tt > jd0 + step && tt < jd0 + 1 - step && alt(tt) > -89) out.transit = tt;
+    return out;
+  }
+  function bisect(g, a, b) {
+    var ga = g(a);
+    for (var j = 0; j < 40; j++) { var mid = (a + b) / 2, gm = g(mid); if ((gm > 0) === (ga > 0)) { a = mid; ga = gm; } else b = mid; }
+    return (a + b) / 2;
+  }
+
+  function phaseName(dl) {
+    var names = ['Bulan Baru', 'Sabit Awal (Waxing Crescent)', 'Kuartal Pertama (First Quarter)', 'Cembung Awal (Waxing Gibbous)',
+      'Purnama (Full Moon)', 'Cembung Akhir (Waning Gibbous)', 'Kuartal Ketiga (Last Quarter)', 'Sabit Akhir (Waning Crescent)'];
+    return names[Math.floor(mod(dl + 22.5, 360) / 45)];
+  }
+
+  var A = { D2R: D2R, R2D: R2D, mod: mod, norm180: norm180, jdFromMs: jdFromMs, msFromJd: msFromJd, deltaT: deltaT, jde: jde,
+    sunPos: sunPos, moonPos: moonPos, gast: gast, topo: topo, state: state, bodies: bodies, sunriseSetLocal: sunriseSetLocal,
+    lastConj: lastConj, nextConj: nextConj, nearestConj: nearestConj, moonEvents: moonEvents, phaseName: phaseName, dLon: dLon };
+  if (typeof module !== 'undefined' && module.exports) module.exports = A; else root.Astro = A;
+})(typeof window !== 'undefined' ? window : this);
+
+(function(){
+var $=function(s){return document.querySelector(s)};
+var PRESET=[['Jakarta',-6.2088,106.8456,8],['Yogyakarta',-7.7956,110.3695,114],['Surabaya',-7.2575,112.7521,5],['Medan',3.5952,98.6722,25],
+ ['Banda Aceh',5.5483,95.3238,5],['Pontianak',-0.0263,109.3425,2],['Denpasar',-8.65,115.2167,10],['Makassar',-5.1477,119.4327,5],['Jayapura',-2.5337,140.7181,5]];
+var S={tab:'home',rtab:'res',loc:{name:'Jakarta',lat:-6.2088,lon:106.8456,h:8},tz:7,tzAuto:true,date:null,user:'Rahmawani',theme:'system',g:{xp:0,played:0,correct:0,streak:0,best:0,days:0,last:'',badges:[]},rd:null,hist:[],wx:{cloud:30,hum:75,vis:10},toast:'',res:null};
+var mem={};
+function ls(k,v){try{if(v===undefined){var r=localStorage.getItem(k);return r===null?(mem[k]||null):r}localStorage.setItem(k,v)}catch(e){if(v===undefined)return mem[k]||null;mem[k]=v}}
+function load(){try{var h=JSON.parse(ls('hilara_hist')||'[]');if(Array.isArray(h))S.hist=h}catch(e){}
+ try{var g=JSON.parse(ls('hilara_g')||'null');if(g&&typeof g.xp==='number')S.g=g}catch(e){}var t=ls('hilara_theme');if(t)S.theme=t;var u=ls('hilara_user');if(u)S.user=u;applyTheme()}
+function applyTheme(){var r=document.documentElement;if(S.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme)}
+function fmt(x,d){return (Math.abs(x)<5e-10?0:x).toFixed(d).replace('.',',').replace('-','−')}
+function p2(n){return n<10?'0'+n:''+n}
+function tzName(){return S.tz===7?'WIB':S.tz===8?'WITA':'WIT'}
+function autoTz(lon){return lon<114.5?7:lon<129?8:9}
+function loc(jd){var d=new Date(Astro.msFromJd(jd)+S.tz*3600000);return d}
+function hm(jd,sec){if(jd==null)return '–';var d=loc(jd);return p2(d.getUTCHours())+'.'+p2(d.getUTCMinutes())+(sec?'.'+p2(d.getUTCSeconds()):'')}
+var BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var HARI=['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function dstr(jd){var d=loc(jd);return d.getUTCDate()+' '+BLN[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+function dfull(y,m,d){var w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return HARI[w]+', '+d+' '+BLN[m-1]+' '+y}
+function todayLocal(){var d=new Date(Date.now()+S.tz*3600000);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}
+function addDays(ymd,n){var d=new Date(Date.UTC(ymd[0],ymd[1]-1,ymd[2]+n));return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}
+function iso(ymd){return ymd[0]+'-'+p2(ymd[1])+'-'+p2(ymd[2])}
+function refr(h){return 1.02/Math.tan((h+10.3/(h+5.11))*Math.PI/180)/60}
+
+/* ---- analysis */
+function analyze(ymd){
+ var L=S.loc,y=ymd[0],m=ymd[1],d=ymd[2];
+ var ss=Astro.sunriseSetLocal(y,m,d,S.tz,L.lat,L.lon,L.h);
+ if(!ss)return {err:'Matahari tidak terbenam pada lokasi/tanggal ini.'};
+ var st=Astro.state(ss,L.lat,L.lon,L.h);
+ var conj=Astro.nearestConj(ss);
+ var ijBefore=conj<=ss;
+ var ev=Astro.moonEvents(y,m,d,S.tz,L.lat,L.lon,L.h);
+ var h=st.moonAlt,e=st.psi;
+ var r={ymd:ymd,ss:ss,conj:conj,ijBefore:ijBefore,h:h,e:e,hm:h+refr(h),illum:st.illum,az:st.moonAz,sunAz:st.sunAz,sunAlt:st.sunAlt,
+  age:(ss-conj)*24,moonset:ev.set,lag:ev.set?(ev.set-ss)*1440:null,dist:st.moon.dist,ev:ev,moonH0:null};
+ r.okH=h>=3;r.okE=e>=6.4;r.ok=ijBefore&&r.okH&&r.okE;
+ return r}
+function nextRukyat(){
+ var now=Astro.jdFromMs(Date.now()),t=todayLocal(),cands=[Astro.lastConj(now),Astro.nextConj(now)];
+ for(var i=0;i<cands.length;i++){var c=cands[i],dd=loc(c),ymd=[dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate()];
+  var ss=Astro.sunriseSetLocal(ymd[0],ymd[1],ymd[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h);if(ss&&c>ss)ymd=addDays(ymd,1);
+  if(iso(ymd)>=iso(t))return ymd}
+ return t}
+function compute(){S.res=analyze(S.date)}
+
+/* ---- visuals */
+var uid=0;
+function moonSVG(size,illum,waxing,glow){
+ var id='m'+(++uid),r=50,k=illum,rx=Math.abs(1-2*k)*r,gib=k>0.5;
+ var outer=waxing?1:0,term=waxing?(gib?1:0):(gib?0:1);
+ var lit='M50 0A50 50 0 0 '+outer+' 50 100A'+rx.toFixed(2)+' 50 0 0 '+term+' 50 0Z';
+ if(k>0.995)lit='M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0Z';
+ var g=glow?'<circle cx="50" cy="50" r="49" fill="none" stroke="#e8c466" stroke-opacity=".0"/>':'';
+ return '<svg width="'+size+'" height="'+size+'" viewBox="-6 -6 112 112" aria-hidden="true"><defs><radialGradient id="'+id+'g" cx="40%" cy="38%" r="75%"><stop offset="0" stop-color="#fffbe9"/><stop offset=".6" stop-color="#e4dcc4"/><stop offset="1" stop-color="#a89f86"/></radialGradient>'+
+ '<radialGradient id="'+id+'h"><stop offset=".7" stop-color="#e8c466" stop-opacity="0"/><stop offset="1" stop-color="#e8c466" stop-opacity=".35"/></radialGradient>'+
+ '<clipPath id="'+id+'c"><circle cx="50" cy="50" r="50"/></clipPath><clipPath id="'+id+'l"><path d="'+lit+'"/></clipPath></defs>'+
+ (glow?'<circle cx="50" cy="50" r="58" fill="url(#'+id+'h)"/>':'')+
+ '<circle cx="50" cy="50" r="50" fill="#1b1a3d" stroke="#3a3770" stroke-width=".8"/>'+
+ '<g clip-path="url(#'+id+'l)"><circle cx="50" cy="50" r="50" fill="url(#'+id+'g)"/><g clip-path="url(#'+id+'c)" fill="#8f866c" opacity=".45"><ellipse cx="38" cy="36" rx="14" ry="10"/><ellipse cx="62" cy="30" rx="9" ry="7"/><ellipse cx="58" cy="58" rx="12" ry="9"/><circle cx="30" cy="64" r="6"/><circle cx="70" cy="72" r="5"/><circle cx="46" cy="80" r="4"/></g></g></svg>'}
+function mosque(){return '<svg viewBox="0 0 400 70" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:60px;opacity:.9" aria-hidden="true"><path fill="#05061a" d="M0 70V52h30V40l6-10 6 10v12h28V46c0-14 10-22 22-30 12 8 22 16 22 30v6h34V30l5-14 5 14v22h40v-8c0-18 12-28 24-36 12 8 24 18 24 36v8h36V34l5-18 5 18v18h38V44c0-12 8-18 18-24 10 6 18 12 18 24v8h30V40l6-10 6 10v12h26v18z"/></svg>'}
+function stars(){var s='';for(var i=0;i<60;i++){s+='<i style="left:'+((i*37.7)%100).toFixed(1)+'%;top:'+((i*53.3+i*i*1.7)%100).toFixed(1)+'%;opacity:'+(0.3+(i%5)/7).toFixed(2)+'"></i>'}$('#stars').innerHTML=s}
+var IC={star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pin:'<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>'};
+function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
+
+function chartH(r){
+ var L=S.loc,W=340,H=190,pl=34,pr=10,pt=10,pb=26,pts=[],i,t0=-20,t1=100;
+ for(i=t0;i<=t1;i+=4){var jd=r.ss+i/1440,st=Astro.state(jd,L.lat,L.lon,L.h);pts.push([i,st.moonAlt])}
+ var mx=Math.max(8,Math.max.apply(null,pts.map(function(p){return p[1]}))+1),mn=Math.min(-2,Math.min.apply(null,pts.map(function(p){return p[1]})));
+ function X(t){return pl+(t-t0)/(t1-t0)*(W-pl-pr)}function Y(v){return pt+(mx-v)/(mx-mn)*(H-pt-pb)}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Grafik tinggi hilal terhadap waktu">';
+ s+='<rect x="'+pl+'" y="'+Y(0)+'" width="'+(W-pl-pr)+'" height="'+(H-pb-Y(0))+'" fill="var(--line)" opacity=".35"/>';
+ for(var v=Math.ceil(mn/2)*2;v<=mx;v+=2)s+='<line class="ax" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tx" x="'+(pl-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'°</text>';
+ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(3)+'" y2="'+Y(3)+'" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="'+(W-pr)+'" y="'+(Y(3)-4)+'" text-anchor="end" fill="var(--gold)" font-size="10" font-weight="700">batas 3°</text>';
+ s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--acc)" stroke-dasharray="3 3"/><text class="tx" x="'+X(0)+'" y="'+(H-10)+'" text-anchor="middle">ghurub '+hm(r.ss)+'</text>';
+ s+='<polyline fill="none" stroke="var(--acc)" stroke-width="2.4" points="'+pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' ')+'"/>';
+ s+='<circle cx="'+X(0)+'" cy="'+Y(r.h)+'" r="4.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/>';
+ [40,60,80].forEach(function(t){s+='<text class="tx" x="'+X(t)+'" y="'+(H-10)+'" text-anchor="middle" style="'+(Math.abs(t)<12?'display:none':'')+'">'+(t>0?'+':'')+t+'m</text>'});
+ return s+'</svg>'}
+function chartE(r){
+ var L=S.loc,W=340,H=190,pl=34,pr=10,pt=14,pb=26,pts=[],i;
+ for(i=-3;i<=3;i++){var ymd=addDays(r.ymd,i),ss=Astro.sunriseSetLocal(ymd[0],ymd[1],ymd[2],S.tz,L.lat,L.lon,L.h);if(!ss)continue;var st=Astro.state(ss,L.lat,L.lon,L.h);pts.push([i,st.psi,ymd])}
+ var mx=Math.max(10,Math.max.apply(null,pts.map(function(p){return p[1]}))+1);
+ function X(t){return pl+(t+3)/6*(W-pl-pr)}function Y(v){return pt+(mx-v)/mx*(H-pt-pb)}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Grafik elongasi pada ghurub tiga hari sebelum dan sesudah">';
+ for(var v=0;v<=mx;v+=4)s+='<line class="ax" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tx" x="'+(pl-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'°</text>';
+ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(6.4)+'" y2="'+Y(6.4)+'" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="'+(W-pr)+'" y="'+(Y(6.4)-4)+'" text-anchor="end" fill="var(--gold)" font-size="10" font-weight="700">batas 6,4°</text>';
+ s+='<polyline fill="none" stroke="var(--acc)" stroke-width="2.4" points="'+pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' ')+'"/>';
+ pts.forEach(function(p){var c=p[0]===0;s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(c?5:3.5)+'" fill="'+(c?'var(--gold)':'var(--acc)')+'"/><text class="tx" x="'+X(p[0])+'" y="'+(H-10)+'" text-anchor="middle">'+p[2][2]+(c?' '+BLN[p[2][1]-1]:'')+'</text>'});
+ return s+'</svg>'}
+function sky(r){
+ var W=340,H=270,hz=222,cx=W/2,sx=7,sy=9.5;
+ function X(az){var d=Astro.norm180(az-r.sunAz);return cx+d*sx}function Y(a){return hz-a*sy}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Posisi Matahari dan Bulan di langit barat saat ghurub"><defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f33"/><stop offset=".6" stop-color="#2d2570"/><stop offset=".9" stop-color="#b8584f"/><stop offset="1" stop-color="#f0a85a"/></linearGradient><clipPath id="skc"><rect x="0" y="0" width="'+W+'" height="'+hz+'"/></clipPath></defs>';
+ s+='<rect width="'+W+'" height="'+H+'" rx="14" fill="url(#skg)"/>';
+ for(var i=0;i<26;i++)s+='<circle cx="'+((i*47)%W)+'" cy="'+((i*29)%120)+'" r="'+(0.6+(i%3)*.4)+'" fill="#fff" opacity=".6"/>';
+ s+='<line x1="0" x2="'+W+'" y1="'+Y(3)+'" y2="'+Y(3)+'" stroke="#e8c466" stroke-dasharray="5 4" opacity=".9"/><text x="8" y="'+(Y(3)-4)+'" fill="#e8c466" font-size="10" font-weight="700">tinggi 3°</text>';
+ [10,20].forEach(function(a){s+='<line x1="0" x2="'+W+'" y1="'+Y(a)+'" y2="'+Y(a)+'" stroke="#fff" opacity=".12"/><text x="8" y="'+(Y(a)-3)+'" fill="#fff" opacity=".6" font-size="9">'+a+'°</text>'});
+ s+='<g clip-path="url(#skc)"><circle cx="'+X(r.sunAz)+'" cy="'+Y(r.sunAlt)+'" r="16" fill="#ffd36a"/><circle cx="'+X(r.sunAz)+'" cy="'+Y(r.sunAlt)+'" r="30" fill="#ffd36a" opacity=".2"/></g>';
+ var mx=X(r.az),my=Y(r.h);
+ if(r.h>-3&&mx>-20&&mx<W+20)s+='<g clip-path="url(#skc)" transform="translate('+(mx-17)+','+(my-17)+')">'+moonSVG(34,r.illum,true,true).replace('<svg ','<svg x="0" y="0" ')+'</g>';
+ s+='<rect x="0" y="'+hz+'" width="'+W+'" height="'+(H-hz)+'" fill="#05061a"/>';
+ s+='<svg x="0" y="'+(hz-38)+'" width="'+W+'" height="40" viewBox="0 0 400 70" preserveAspectRatio="none"><path fill="#05061a" d="M0 70V52h30V40l6-10 6 10v12h28V46c0-14 10-22 22-30 12 8 22 16 22 30v6h34V30l5-14 5 14v22h40v-8c0-18 12-28 24-36 12 8 24 18 24 36v8h36V34l5-18 5 18v18h38V44c0-12 8-18 18-24 10 6 18 12 18 24v8h30V40l6-10 6 10v12h26v18z"/></svg>';
+ s+='<text x="'+cx+'" y="'+(H-12)+'" fill="#a9a2d6" font-size="10.5" text-anchor="middle">Barat · azimut Matahari '+fmt(r.sunAz,1)+'°</text>';
+ return s+'</svg>'}
+
+/* ---- screens */
+function header(title,sub){return '<div class="row sp"><div><h2 class="sky-t">'+title+'</h2>'+(sub?'<div class="small mute">'+sub+'</div>':'')+'</div></div>'}
+function locBar(){return '<div class="row sp card g" style="padding:10px 12px"><div class="row" style="gap:8px;color:var(--gold)">'+ic('pin').replace('<svg','<svg width="20" height="20"')+'<div style="color:var(--ink)"><b>'+esc(S.loc.name)+'</b><div class="small mute">'+fmt(S.loc.lat,3)+'°, '+fmt(S.loc.lon,3)+'° · '+S.loc.h+' m · '+tzName()+'</div></div></div><button class="btn ghost sm" data-go="profile">Ubah</button></div>'}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function disclaimer(){return '<div class="note">Alat bantu hisab untuk belajar. Hasilnya bukan pengganti keputusan resmi pemerintah (Kemenag/sidang isbat). Memenuhi kriteria belum menjamin hilal pasti terlihat.</div>'}
+
+function cd(){var t=todayLocal(),n=Astro.jdFromMs(Date.now()),ss=Astro.sunriseSetLocal(t[0],t[1],t[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h);if(ss&&ss<n){var u=addDays(t,1);ss=Astro.sunriseSetLocal(u[0],u[1],u[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h)}if(!ss)return '–';var s=Math.max(0,Math.round((ss-n)*86400));return p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)}
+function vHome(){
+ var r=S.res,sp=r.err?'':'';
+ if(r.err)return header('Beranda')+'<div class="card">'+r.err+'</div>';
+ var now=Astro.jdFromMs(Date.now()),st=Astro.state(now,S.loc.lat,S.loc.lon,S.loc.h);
+ var v=verdict(r);
+ return '<div class="hero-card"><div class="mn">'+moonSVG(130,st.illum,st.dlon<180,true)+'</div><i class="shoot"></i><div class="hi">Assalamu’alaikum, '+esc(S.user)+'</div><h1>Sambut bulan baru dengan ilmu.</h1><p>Hitung hilal sendiri, uji tebakanmu, dan pahami falak dari langit tempatmu berdiri.</p><button class="btn gold sm cta" data-act="next">🌙 Cek hilal sekarang</button>'+mosque()+'</div>'+
+ locBar()+
+ '<div class="card"><div class="row sp"><h3>Cek Hilal</h3><span class="chip">'+dfull(r.ymd[0],r.ymd[1],r.ymd[2])+'</span></div>'+
+ '<div class="small mute" style="margin:4px 0 10px">Ghurub '+hm(r.ss)+' '+tzName()+' · Kriteria Neo-MABIMS</div>'+
+ '<div class="'+v.cls+' verdict"><b>'+v.t+'</b></div>'+
+ '<div class="grid2" style="margin-top:10px"><div class="tile"><span>Tinggi hilal</span><b>'+fmt(r.h,2)+'°</b></div><div class="tile"><span>Elongasi</span><b>'+fmt(r.e,2)+'°</b></div></div>'+
+ '<div class="seg" style="margin-top:12px"><button class="btn" data-go="hilal">Lihat hasil lengkap</button><button class="btn gold" data-act="next">Rukyat berikutnya</button></div></div>'+
+ '<div class="card g row sp"><div><div class="small mute">Ghurub berikutnya</div><b id="cd" style="font-size:22px;font-variant-numeric:tabular-nums">'+cd()+'</b></div><button class="btn gold sm" data-go="tantang">🎯 Tantang Hilal</button></div>'+
+ '<div class="card"><div class="small gold" style="font-weight:700">FAKTA FALAK</div><div style="margin-top:4px">'+FAKTA[Math.floor(Date.now()/86400000)%FAKTA.length]+'</div></div>'+
+ '<div class="grid2"><button class="tile" style="text-align:left;font:inherit;color:inherit;cursor:pointer" data-go="cuaca"><span>Cuaca</span><b>Simulasi</b></button><button class="tile" style="text-align:left;font:inherit;color:inherit;cursor:pointer" data-go="bulan"><span>Eksplorasi Bulan</span><b>Fase &amp; jadwal</b></button></div>'+disclaimer()}
+function verdict(r){
+ if(!r.ijBefore)return {cls:'na',t:'Ijtimak belum terjadi saat ghurub',d:'Ijtimak '+hm(r.conj)+' sesudah ghurub '+hm(r.ss)+'. Hilal belum ada untuk dirukyat pada tanggal ini.'};
+ if(r.ok)return {cls:'ok',t:'Memenuhi kriteria Neo-MABIMS (hasil hisab)',d:'Tinggi hilal ≥ 3° dan elongasi ≥ 6,4°. Ini hasil hisab; terlihat atau tidaknya hilal tetap bergantung cuaca dan rukyat, dan penetapan resmi oleh pemerintah.'};
+ var w=[];if(!r.okH)w.push('tinggi hilal < 3°');if(!r.okE)w.push('elongasi < 6,4°');
+ return {cls:'no',t:'Belum memenuhi kriteria Neo-MABIMS',d:'Kedua syarat harus terpenuhi bersamaan. Tidak terpenuhi: '+w.join(' dan ')+'.'}}
+
+function vHilal(){
+ var r=S.res;if(r.err)return header('Hasil')+'<div class="card">'+r.err+'</div>';
+ var v=verdict(r);
+ var tabs=[['res','Hasil'],['tinggi','Tinggi'],['elong','Elongasi'],['vis','Visual']];
+ var h=header('Hasil Rukyatul Hilal',esc(S.loc.name)+' · '+dfull(r.ymd[0],r.ymd[1],r.ymd[2]))+
+ '<div class="row"><input type="date" id="dt" value="'+iso(r.ymd)+'" aria-label="Tanggal rukyat"><button class="btn gold sm" data-act="next" style="white-space:nowrap">Berikutnya</button></div>'+
+ '<div class="tabs" role="tablist">'+tabs.map(function(t){return '<button class="tab '+(S.rtab===t[0]?'on':'')+'" data-rt="'+t[0]+'" role="tab">'+t[1]+'</button>'}).join('')+'</div>';
+ if(S.rtab==='res'){
+  h+='<div class="verdict '+v.cls+'"><b>'+v.t+'</b><p>'+v.d+'</p></div>'+
+  '<div class="crit"><div class="'+(r.okH?'pass':'fail')+'"><span>Tinggi hilal (geometrik, toposentrik)</span><b>'+fmt(r.h,2)+'°</b><em>'+(r.okH?'≥ 3° ✓':'< 3° ✗')+'</em></div><div class="'+(r.okE?'pass':'fail')+'"><span>Elongasi (geosentrik)</span><b>'+fmt(r.e,2)+'°</b><em>'+(r.okE?'≥ 6,4° ✓':'< 6,4° ✗')+'</em></div></div>'+
+  '<div class="card"><div class="kv"><span>Ijtimak</span><span>'+dstr(r.conj)+' '+hm(r.conj)+' '+tzName()+'</span></div>'+
+  '<div class="kv"><span>Ghurub (Matahari terbenam)</span><span>'+hm(r.ss,1)+' '+tzName()+'</span></div>'+
+  '<div class="kv"><span>Umur Bulan saat ghurub</span><span>'+fmt(r.age,1)+' jam</span></div>'+
+  '<div class="kv"><span>Azimut Bulan / Matahari</span><span>'+fmt(r.az,1)+'° / '+fmt(r.sunAz,1)+'°</span></div>'+
+  '<div class="kv"><span>Iluminasi</span><span>'+fmt(r.illum*100,2)+' %</span></div>'+
+  '<div class="kv"><span>Bulan terbenam</span><span>'+hm(r.moonset)+' '+tzName()+(r.lag!=null?' (+'+fmt(r.lag,0)+' mnt)':'')+'</span></div>'+
+  '<div class="kv"><span>Tinggi mar’i (informatif)</span><span>'+fmt(r.hm,2)+'°</span></div></div>'+
+  '<div class="note">Acuan tinggi: <b>geometrik toposentris pusat Bulan</b> saat ghurub (h<sub>0</sub> Matahari = −(SD + 34′ + dip)). Tinggi mar’i = geometrik + refraksi, hanya informasi. Pemilihan geometrik/toposentris adalah keputusan rancangan proyek ini.</div>'+
+  '<div class="seg"><button class="btn" data-act="save">Simpan ke Riwayat</button></div>'}
+ if(S.rtab==='tinggi')h+='<div class="card"><h3>Tinggi hilal terhadap waktu</h3><div class="small mute" style="margin-bottom:6px">Dari 20 menit sebelum sampai 100 menit sesudah ghurub (geometrik toposentris)</div>'+chartH(r)+'</div><div class="note">Titik emas = nilai saat ghurub: '+fmt(r.h,2)+'°.</div>';
+ if(S.rtab==='elong')h+='<div class="card"><h3>Elongasi saat ghurub</h3><div class="small mute" style="margin-bottom:6px">Tiga hari sebelum sampai sesudah tanggal terpilih (geosentrik)</div>'+chartE(r)+'</div><div class="note">Elongasi bertambah ±12° per hari; titik emas = tanggal terpilih.</div>';
+ if(S.rtab==='vis')h+='<div class="card" style="padding:8px">'+sky(r)+'</div><div class="note">Posisi nyata dari hasil hisab. Ukuran Bulan dan Matahari digambar lebih besar dari aslinya agar terlihat. Garis putus emas = tinggi 3°.</div>';
+ return h+disclaimer()}
+
+function vCuaca(){
+ var w=S.wx,q=w.cloud<=30?['Baik','ok']:w.cloud<=60?['Sedang','']:['Kurang baik','no'];
+ return header('Informasi Cuaca','Simulasi untuk latihan — bukan data nyata')+
+ '<div class="verdict na"><b>SIMULASI · BMKG belum terhubung</b><p>Angka di bawah adalah masukan manual untuk latihan membaca kondisi. Aplikasi versi lengkap direncanakan mengambil prakiraan cuaca dari API publik BMKG (dengan atribusi); prototipe ini belum terhubung.</p></div>'+locBar()+
+ '<div class="card"><label for="wc">Tutupan awan: <b>'+w.cloud+' %</b></label><input type="range" id="wc" min="0" max="100" step="5" value="'+w.cloud+'">'+
+ '<label for="wh" style="margin-top:12px">Kelembapan: <b>'+w.hum+' %</b></label><input type="range" id="wh" min="20" max="100" step="5" value="'+w.hum+'">'+
+ '<label for="wv" style="margin-top:12px">Jarak pandang: <b>'+w.vis+' km</b></label><input type="range" id="wv" min="1" max="20" step="1" value="'+w.vis+'"></div>'+
+ '<div class="card row sp"><div><div class="small mute">Kondisi langit barat (indikatif)</div><b style="font-size:18px">'+q[0]+'</b></div><span class="chip '+q[1]+'">simulasi</span></div>'+
+ '<div class="note">Penilaian hanya berdasarkan tutupan awan (≤30 % baik, ≤60 % sedang, >60 % kurang baik) sebagai patokan kasar belajar, bukan prakiraan.</div>'}
+
+var NEXTL=null;
+function vBulan(){
+ var now=Astro.jdFromMs(Date.now()),st=Astro.state(now,S.loc.lat,S.loc.lon,S.loc.h),t=todayLocal(),ev=Astro.moonEvents(t[0],t[1],t[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h);
+ var tmS=Astro.state(now+(S.tm||0),S.loc.lat,S.loc.lon,S.loc.h);
+ var h=header('Eksplorasi Bulan','Kondisi saat ini di '+esc(S.loc.name))+
+ '<div class="card hero"><div><div class="small mute">Fase</div><b style="font-size:17px">'+Astro.phaseName(st.dlon)+'</b><div class="small mute" style="margin-top:6px">Iluminasi '+fmt(st.illum*100,1)+' %</div></div>'+moonSVG(110,st.illum,st.dlon<180,true)+'</div>'+
+ '<div class="card"><h3>Mesin waktu fase</h3><div class="small mute" style="margin-bottom:6px">Geser untuk melihat Bulan '+(S.tm>0?'+':'')+(S.tm||0)+' hari dari sekarang</div><div class="hero"><div style="flex:1"><input type="range" id="tm" min="-15" max="30" step="1" value="'+(S.tm||0)+'" aria-label="Geser hari"><div class="small" style="margin-top:8px"><b>'+Astro.phaseName(tmS.dlon)+'</b><br>Iluminasi '+fmt(tmS.illum*100,1)+' %</div></div>'+moonSVG(96,tmS.illum,tmS.dlon<180,true)+'</div></div>'+
+ '<div class="card"><div class="kv"><span>Jarak Bumi–Bulan</span><span>'+Math.round(st.moon.dist).toLocaleString('id-ID')+' km</span></div><div class="kv"><span>Tinggi / azimut sekarang</span><span>'+fmt(st.moonAlt,1)+'° / '+fmt(st.moonAz,1)+'°</span></div>'+
+ '<div class="kv"><span>Bulan terbit hari ini</span><span>'+hm(ev.rise)+' '+tzName()+'</span></div><div class="kv"><span>Kulminasi</span><span>'+hm(ev.transit)+' '+tzName()+'</span></div><div class="kv"><span>Bulan terbenam</span><span>'+hm(ev.set)+' '+tzName()+'</span></div></div>';
+ if(!NEXTL){NEXTL=[];var c=Astro.nextConj(now-86400000*2*0+0);for(var i=0;i<6;i++){var dd=loc(c),ymd=[dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate()],ss=Astro.sunriseSetLocal(ymd[0],ymd[1],ymd[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h);if(ss&&c>ss)ymd=addDays(ymd,1);NEXTL.push({c:c,ymd:ymd,r:analyze(ymd)});c=Astro.nextConj(c+10)}}
+ h+='<div class="card"><h3>Ijtimak mendatang &amp; hasil hisab</h3><div class="small mute" style="margin-bottom:4px">Pada hari rukyat (29 Hijriah kira-kira) di lokasi Anda</div>'+NEXTL.map(function(n){var r=n.r,ok=r.ok;
+  return '<div class="list-i"><div><b>'+dstr(n.c)+' '+hm(n.c)+'</b><div class="small mute">rukyat '+n.ymd[2]+' '+BLN[n.ymd[1]-1]+' · h '+fmt(r.h,1)+'° · e '+fmt(r.e,1)+'°</div></div><span class="chip '+(ok?'ok':'no')+'">'+(ok?'memenuhi':'belum')+'</span></div>'}).join('')+'</div>';
+ return h}
+
+function vRiwayat(){
+ var h=header('Riwayat','Hasil yang Anda simpan');
+ if(!S.hist.length)return h+'<div class="card mute">Belum ada. Buka <b>Hilal → Hasil</b> lalu tekan <b>Simpan ke Riwayat</b>.</div>';
+ return h+'<div class="card">'+S.hist.map(function(x,i){return '<div class="list-i"><div><b>'+esc(x.date)+' · '+esc(x.place)+'</b><div class="small mute">h '+x.h+'° · e '+x.e+'° · disimpan '+esc(x.at)+'</div></div><div class="row" style="gap:6px"><span class="chip '+(x.ok?'ok':'no')+'">'+(x.ok?'memenuhi':'belum')+'</span><button class="btn ghost sm" data-del="'+i+'" aria-label="Hapus">✕</button></div></div>'}).join('')+'</div>'+
+ '<button class="btn ghost" data-act="clear">Hapus semua</button>'}
+
+function vProfil(){
+ return header('Profil &amp; Pengaturan')+
+ '<div class="card"><label for="un">Nama</label><input id="un" value="'+esc(S.user)+'" maxlength="40"></div>'+
+ '<div class="card"><h3 style="margin-bottom:8px">Lokasi pengamat</h3><label for="pre">Pilih kota</label><select id="pre">'+PRESET.map(function(p,i){return '<option value="'+i+'"'+(p[0]===S.loc.name?' selected':'')+'>'+p[0]+'</option>'}).join('')+'<option value="x"'+(PRESET.every(function(p){return p[0]!==S.loc.name})?' selected':'')+'>Kustom</option></select>'+
+ '<div class="grid2" style="margin-top:10px"><div><label for="la">Lintang (°, selatan −)</label><input id="la" inputmode="decimal" value="'+S.loc.lat+'"></div><div><label for="lo">Bujur (°, timur +)</label><input id="lo" inputmode="decimal" value="'+S.loc.lon+'"></div>'+
+ '<div><label for="lh">Ketinggian (m)</label><input id="lh" inputmode="decimal" value="'+S.loc.h+'"></div><div><label for="tz">Zona waktu</label><select id="tz"><option value="7"'+(S.tz===7?' selected':'')+'>WIB (UTC+7)</option><option value="8"'+(S.tz===8?' selected':'')+'>WITA (UTC+8)</option><option value="9"'+(S.tz===9?' selected':'')+'>WIT (UTC+9)</option></select></div></div>'+
+ '<div class="seg" style="margin-top:12px"><button class="btn" data-act="applyloc">Terapkan</button><button class="btn ghost" data-act="gps">Pakai GPS</button></div></div>'+
+ '<div class="card"><label for="th">Tampilan</label><select id="th"><option value="system"'+(S.theme==='system'?' selected':'')+'>Ikuti perangkat</option><option value="light"'+(S.theme==='light'?' selected':'')+'>Terang</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>Gelap</option></select></div>'+
+ '<div class="card"><h3>Pencapaian</h3><div class="kv"><span>Level</span><span>'+lvl().n+' · '+lvl().t+'</span></div><div class="kv"><span>XP</span><span>'+S.g.xp+'</span></div><div class="kv"><span>Hari beruntun (terbaik)</span><span>'+S.g.streak+' ('+S.g.best+')</span></div></div>'+
+ '<div class="card"><h3>Kriteria</h3><div class="kv"><span>Neo-MABIMS: tinggi hilal</span><span>≥ 3°</span></div><div class="kv"><span>Neo-MABIMS: elongasi</span><span>≥ 6,4°</span></div><div class="small mute">Dua syarat harus terpenuhi bersamaan. Nilai tetap sesuai rancangan.</div></div>'+
+ '<button class="btn ghost" data-go="tentang">Tentang HILARA</button>'}
+function vTentang(){
+ return header('Tentang HILARA','Asisten Rukyatul Hilal · prototipe')+
+ '<div class="card hero"><div><b>HILARA</b><div class="small mute">Draf Proyek Akhir IFA528 · Rahmawani (202414002)</div></div>'+moonSVG(70,.12,true,true)+'</div>'+
+ '<div class="card"><h3 style="margin-bottom:6px">Metode</h3><div class="small">Matahari: Meeus bab 25. Bulan: Meeus bab 47 (suku-suku utama deret). Nutasi bab 22 (bentuk ringkas), paralaks bab 40, koordinat bab 13, GMST bab 12, refraksi bab 16, elongasi bab 17/48, iluminasi bab 48. ΔT: polinomial Espenak–Meeus.</div>'+
+ '<div class="small mute" style="margin-top:8px">Uji: contoh Meeus bab 47 dan pembandingan dengan Astropy (Jakarta, 3 waktu uji): selisih tinggi Bulan ≤ 0,004°, selisih elongasi ≤ 0,005°. Pengujian belum mencakup semua lokasi dan tanggal.</div></div>'+
+ '<div class="card"><h3 style="margin-bottom:6px">Keterbatasan</h3><div class="small">• Deret Bulan dipotong; akurasi sudut sekitar beberapa detik busur sampai orde 0,01° — cukup untuk belajar, bukan untuk penetapan resmi.<br>• Refraksi memakai rumus standar tanpa koreksi suhu/tekanan.<br>• Data cuaca adalah simulasi; BMKG belum terhubung.<br>• Ketinggian lokasi dipakai untuk dip ufuk; relief sekitar diabaikan.<br>• Hasil tidak menyatakan hilal pasti terlihat.</div></div>'+
+ '<div class="card"><h3 style="margin-bottom:6px">Sumber</h3><div class="small">Meeus, J. (1998) <i>Astronomical Algorithms</i>, 2nd ed. · Kemenag RI, <i>Ephemeris Hisab Rukyat</i> · Khazin (2004) <i>Ilmu Falak dalam Teori dan Praktik</i>.</div></div>'+disclaimer()}
+
+
+var TITLES=['Pengamat Pemula','Penjaga Ufuk','Pemburu Sabit','Ahli Hisab','Rasi Master'];
+var FAKTA=['Elongasi Bulan bertambah sekitar 12° setiap hari setelah ijtimak, sebab Bulan bergerak ±13° per hari dan Matahari ±1°.','Satu fase Bulan (bulan sinodis) rata-rata 29,53 hari, itu sebabnya bulan Hijriah berumur 29 atau 30 hari.','Kriteria Neo-MABIMS (2022) menggantikan 2°/3°/8 jam dengan tinggi hilal 3° dan elongasi 6,4°.','Ijtimak adalah saat bujur ekliptika Matahari dan Bulan sama; ia terjadi di satu saat yang sama di seluruh Bumi, hanya tanggal lokalnya berbeda.','Bulan perlahan menjauh dari Bumi, sekitar beberapa sentimeter per tahun.','Hilal sangat tipis karena pada ijtimak sisi Bulan yang terkena cahaya Matahari hampir seluruhnya membelakangi kita.'];
+function lvl(){var l=Math.min(4,Math.floor(S.g.xp/100));return {n:l+1,t:TITLES[l],p:l>=4?100:S.g.xp%100}}
+function saveG(){ls('hilara_g',JSON.stringify(S.g))}
+function badge(id,name){if(S.g.badges.indexOf(id)<0){S.g.badges.push(id);return name}return ''}
+function touchDay(){var t=iso(todayLocal());if(S.g.last===t)return;var y=iso(addDays(todayLocal(),-1));S.g.streak=S.g.last===y?S.g.streak+1:1;S.g.best=Math.max(S.g.best,S.g.streak);S.g.last=t;S.g.days++;saveG()}
+var BADGES={first:'🌙 Ronde pertama',tri:'🔥 3 benar beruntun',ten:'⭐ 10 ronde',sharp:'🎯 Tebakan ±0,5°'};
+function newRound(){
+ var j0=Astro.jdFromMs(Date.UTC(2025,0,1))+Math.floor(Math.random()*2000),c=Astro.nearestConj(j0),dd=loc(c),ymd=[dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate()];
+ var ss=Astro.sunriseSetLocal(ymd[0],ymd[1],ymd[2],S.tz,S.loc.lat,S.loc.lon,S.loc.h);if(ss&&c>ss)ymd=addDays(ymd,1);
+ S.rd={ymd:ymd,r:analyze(ymd),pick:null,gh:6,done:false,gain:0,new:[]}}
+function vGame(){
+ if(!S.rd)newRound();var d=S.rd,r=d.r,l=lvl();
+ var h=header('Tantang Hilal','Tebak dulu, baru lihat hitungannya')+
+ '<div class="card"><div class="row sp"><div><b>Level '+l.n+' · '+l.t+'</b><div class="small mute">'+S.g.xp+' XP · 🔥 '+S.g.streak+' hari beruntun</div></div><span class="chip">'+S.g.correct+'/'+S.g.played+' benar</span></div><div style="height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden"><div style="height:100%;width:'+l.p+'%;background:linear-gradient(90deg,var(--acc2),var(--gold))"></div></div></div>'+
+ '<div class="card"><div class="small mute">Ronde · '+esc(S.loc.name)+'</div><h3 style="margin:2px 0 8px">Rukyat '+dfull(d.ymd[0],d.ymd[1],d.ymd[2])+'</h3>'+
+ '<div class="kv"><span>Ijtimak</span><span>'+hm(r.conj)+' '+tzName()+'</span></div><div class="kv"><span>Ghurub</span><span>'+hm(r.ss)+' '+tzName()+'</span></div><div class="kv"><span>Umur Bulan saat ghurub</span><span>'+fmt(r.age,1)+' jam</span></div></div>';
+ if(!d.done){
+  h+='<div class="card"><h3>1. Menurutmu hasil hisabnya…</h3><div class="seg" style="margin-top:8px"><button class="btn '+(d.pick===true?'':'ghost')+'" data-pk="1">Memenuhi</button><button class="btn '+(d.pick===false?'':'ghost')+'" data-pk="0">Belum memenuhi</button></div>'+
+  '<h3 style="margin-top:14px">2. Tebak tinggi hilal: <span class="gold">'+fmt(d.gh,1)+'°</span></h3><input type="range" id="gh" min="-6" max="16" step="0.5" value="'+d.gh+'" aria-label="Tebakan tinggi hilal"><div class="small mute">Petunjuk: elongasi naik ±12° per hari, Bulan bergerak ±0,5° per jam terhadap Matahari.</div></div>'+
+  '<button class="btn gold" data-act="lock" '+(d.pick===null?'disabled style="opacity:.5"':'')+'>Kunci jawaban</button>'}
+ else{
+  var ok=d.pick===r.ok;
+  h+='<div class="verdict '+(ok?'ok pop':'no')+'"><b>'+(ok?'Benar! +':'Belum tepat. +')+d.gain+' XP'+'</b><p>'+v2(r)+'</p></div>'+
+  '<div class="crit"><div class="'+(r.okH?'pass':'fail')+'"><span>Tinggi hilal (tebakanmu '+fmt(d.gh,1)+'°)</span><b>'+fmt(r.h,2)+'°</b></div><div class="'+(r.okE?'pass':'fail')+'"><span>Elongasi</span><b>'+fmt(r.e,2)+'°</b></div></div>'+
+  (d.new.length?'<div class="card g"><b>Lencana baru</b><div style="margin-top:4px">'+d.new.join(' · ')+'</div></div>':'')+
+  '<div class="seg"><button class="btn" data-act="again">Ronde berikutnya</button><button class="btn ghost" data-act="seeR">Lihat detail</button></div>'}
+ h+='<div class="card"><h3 style="margin-bottom:6px">Lencana</h3><div class="small">'+Object.keys(BADGES).map(function(k){return '<span style="opacity:'+(S.g.badges.indexOf(k)<0?.35:1)+';margin-right:10px;white-space:nowrap">'+BADGES[k]+'</span>'}).join(' ')+'</div></div>';
+ return h+'<div class="note">Soal diambil dari ijtimak acak 2025–2031 di lokasi Anda; jawabannya dihitung nyata, bukan data contoh.</div>'}
+function v2(r){return verdict(r).d}
+function lock(){var d=S.rd,r=d.r;if(d.pick===null)return;d.done=true;var ok=d.pick===r.ok,near=Math.abs(d.gh-r.h)<=0.5,g=0;
+ if(ok)g+=10;if(Math.abs(d.gh-r.h)<=1)g+=10;if(near)g+=10;
+ S.g.played++;if(ok){S.g.correct++;S.g.streak2=(S.g.streak2||0)+1}else S.g.streak2=0;
+ S.g.xp+=g;d.gain=g;var nb=[];
+ var a=badge('first',BADGES.first);if(a)nb.push(a);if(S.g.streak2>=3){a=badge('tri',BADGES.tri);if(a)nb.push(a)}
+ if(S.g.played>=10){a=badge('ten',BADGES.ten);if(a)nb.push(a)}if(near){a=badge('sharp',BADGES.sharp);if(a)nb.push(a)}
+ d.new=nb;saveG();render()}
+
+var NAV=[['home','Beranda','home'],['hilal','Hilal','moon'],['tantang','Tantang','star'],['riwayat','Riwayat','hist'],['profile','Profil','user']];
+function render(){
+ var s;try{
+ switch(S.tab){case 'home':s=vHome();break;case 'hilal':s=vHilal();break;case 'cuaca':s=vCuaca();break;case 'bulan':s=vBulan();break;case 'riwayat':s=vRiwayat();break;case 'profile':s=vProfil();break;case 'tentang':s=vTentang();break;case 'tantang':s=vGame();break}
+ }catch(e){s='<div class="card">Terjadi kesalahan hitung: '+esc(e.message)+'</div>'}
+ var cur=(S.tab==='cuaca'||S.tab==='bulan')?(S.tab==='bulan'?'home':'home'):S.tab==='tentang'?'profile':S.tab;
+ var sc=$('.screen'),top=sc?sc.scrollTop:0;
+ $('#app').innerHTML='<div class="screen" id="sc">'+s+'</div><nav class="nav" aria-label="Menu utama">'+NAV.map(function(n){return '<button class="nv '+(cur===n[0]?'on':'')+'" data-go="'+n[0]+'" aria-label="'+n[1]+'">'+ic(n[2])+'<span>'+n[1]+'</span></button>'}).join('')+'</nav>'+(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':'');
+ $('#sc').scrollTop=top;bind()}
+function toast(t){S.toast=t;render();setTimeout(function(){S.toast='';render()},2800)}
+function go(t){S.tab=t;$('#sc')&&($('#sc').scrollTop=0);render();$('#sc').scrollTop=0}
+function setLoc(l,tzOverride){S.loc=l;S.tz=tzOverride||autoTz(l.lon);NEXTL=null;compute()}
+function bind(){
+ Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.onclick=function(){go(b.getAttribute('data-go'))}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-rt]'),function(b){b.onclick=function(){S.rtab=b.getAttribute('data-rt');render()}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=function(){S.hist.splice(+b.getAttribute('data-del'),1);ls('hilara_hist',JSON.stringify(S.hist));render()}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(b){b.onclick=function(){act(b.getAttribute('data-act'))}});
+ var dt=$('#dt');if(dt)dt.onchange=function(){var p=dt.value.split('-').map(Number);if(p.length===3&&p[0]>1900&&p[0]<2100){S.date=p;compute();render()}};
+ var ids={wc:'cloud',wh:'hum',wv:'vis'};Object.keys(ids).forEach(function(k){var e=$('#'+k);if(e)e.oninput=function(){S.wx[ids[k]]=+e.value;var y=document.activeElement===e;render();var n=$('#'+k);n&&n.focus()}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'),function(b){b.onclick=function(){S.rd.pick=b.getAttribute('data-pk')==='1';render()}});var gh=$('#gh');if(gh)gh.oninput=function(){S.rd.gh=+gh.value;render();var n=$('#gh');n&&n.focus()};
+ var tm=$('#tm');if(tm)tm.oninput=function(){S.tm=+tm.value;render();var n=$('#tm');n&&n.focus()};
+ var un=$('#un');if(un)un.onchange=function(){S.user=un.value.trim()||'Pengguna';ls('hilara_user',S.user);toast('Nama disimpan')};
+ var th=$('#th');if(th)th.onchange=function(){S.theme=th.value;ls('hilara_theme',S.theme);applyTheme();render()};
+ var pre=$('#pre');if(pre)pre.onchange=function(){if(pre.value==='x')return;var p=PRESET[+pre.value];setLoc({name:p[0],lat:p[1],lon:p[2],h:p[3]});render();toast('Lokasi: '+p[0])}}
+function act(a){
+ if(a==='lock'){lock();return}if(a==='again'){newRound();render();return}if(a==='seeR'){S.date=S.rd.ymd;compute();S.tab='hilal';S.rtab='res';render();return}
+ if(a==='next'){S.date=nextRukyat();compute();S.tab='hilal';S.rtab='res';render()}
+ if(a==='save'){var r=S.res;S.hist.unshift({date:r.ymd[2]+' '+BLN[r.ymd[1]-1]+' '+r.ymd[0],place:S.loc.name,h:fmt(r.h,2),e:fmt(r.e,2),ok:r.ok,at:dstr(Astro.jdFromMs(Date.now()))});S.hist=S.hist.slice(0,30);ls('hilara_hist',JSON.stringify(S.hist));toast('Disimpan ke Riwayat')}
+ if(a==='clear'){S.hist=[];ls('hilara_hist','[]');render()}
+ if(a==='applyloc'){var la=parseFloat($('#la').value.replace(',','.')),lo=parseFloat($('#lo').value.replace(',','.')),h=parseFloat($('#lh').value.replace(',','.'))||0,tz=+$('#tz').value;
+  if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){toast('Lintang −90…90 dan bujur −180…180');return}
+  if(Math.abs(la)>66){toast('Di atas 66° lintang perhitungan terbenam tidak andal');return}
+  setLoc({name:'Lokasi kustom',lat:la,lon:lo,h:Math.max(0,h)},tz);render();toast('Lokasi diterapkan')}
+ if(a==='gps'){try{if(!navigator.geolocation){toast('GPS tidak tersedia di sini. Pilih kota atau isi manual.');return}
+  navigator.geolocation.getCurrentPosition(function(p){setLoc({name:'Lokasi GPS',lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4),h:Math.max(0,Math.round(p.coords.altitude||0))});render();toast('Lokasi dari GPS dipakai')},function(){toast('GPS tidak tersedia/ditolak. Pilih kota atau isi manual.')},{timeout:8000})}catch(e){toast('GPS tidak tersedia di sini. Pilih kota atau isi manual.')}}}
+
+/* init */
+stars();load();
+$('#splash').innerHTML='<div class="moonw">'+moonSVG(120,.16,true,true)+'</div><div class="ttl">HILARA</div><div style="opacity:.9">Langit punya cerita.<br>Temukan hilalnya.</div><div style="opacity:.6;font-size:12px;margin-top:18px">Prototipe · Draf Proyek IFA528</div>'+mosque();
+var SL=[['Lihat langit seperti ahli falak','Hilal bukan tebakan. HILARA menghitung posisi Matahari dan Bulan di lokasimu, lalu menunjukkan tinggi hilal dan elongasinya.',function(){return moonSVG(190,.08,true,true)}],
+ ['Satu kriteria, dua syarat','Neo-MABIMS: tinggi hilal minimal 3° dan elongasi minimal 6,4°. Keduanya harus terpenuhi bersamaan, dan HILARA menunjukkan mana yang belum.',function(){return '<div style="text-align:center"><div style="font-size:64px;font-weight:800;color:#e8c466;line-height:1">3° + 6,4°</div><div style="opacity:.8;margin-top:8px">tinggi hilal + elongasi</div></div>'}],
+ ['Belajar sambil bermain','Tebak hasil hisab, kumpulkan XP, buka lencana, dan jaga streak harianmu di Tantang Hilal.',function(){return '<div style="font-size:90px">🎯</div>'}]];
+var oi=0;
+function onb(){var o=$('#onb'),sl=SL[oi];o.hidden=false;o.innerHTML='<button class="skip" id="sk">Lewati</button><div class="art">'+sl[2]()+'</div><div><h2>'+sl[0]+'</h2><p>'+sl[1]+'</p><div class="dots">'+SL.map(function(_,i){return '<i class="'+(i===oi?'on':'')+'"></i>'}).join('')+'</div><button class="btn gold" id="nx" style="width:100%">'+(oi===SL.length-1?'Mulai menjelajah':'Lanjut')+'</button><div style="opacity:.55;font-size:11.5px;margin-top:12px;text-align:center">Alat bantu hisab, bukan pengganti keputusan resmi pemerintah.</div></div>';
+ function fin(){ls('hilara_ob','1');o.hidden=true}$('#sk').onclick=fin;$('#nx').onclick=function(){if(oi<SL.length-1){oi++;onb()}else fin()}}
+setTimeout(function(){if(!ls('hilara_ob'))onb()},1700);
+S.date=nextRukyat();compute();render();
+setInterval(function(){var e=$('#cd');if(e)e.textContent=cd()},1000);touchDay();
+setTimeout(function(){$('#splash').classList.add('out')},1700);
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}})}</script></body></html>
